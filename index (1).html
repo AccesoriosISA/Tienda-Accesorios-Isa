@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACCESORIOS ISA · Catálogo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8f5;--surface:#ffffff;--ink:#14231c;--muted:#5b6b62;--line:#dbe3dd;--accent:#1f6f4a;--accent-ink:#ffffff;--pop:#f2c230;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--surface:#172620;--ink:#eaf2ec;--muted:#9bb0a3;--line:#27382f;--accent:#4cc38a;--accent-ink:#06150d;--pop:#f2c230;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a14;--surface:#172620;--ink:#eaf2ec;--muted:#9bb0a3;--line:#27382f;--accent:#4cc38a;--accent-ink:#06150d;--pop:#f2c230;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+header{padding:28px 20px 8px;max-width:1000px;margin:0 auto}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:var(--muted);max-width:52ch}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:16px 20px;max-width:1000px;margin:0 auto}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:0 20px 120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:1/1;display:grid;place-items:center;font-size:56px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.body h3{margin:0;font-size:1.05rem}
+.body p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.price{font-weight:800;font-size:1.15rem;margin-top:6px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);display:none;justify-content:space-between;align-items:center;gap:12px}
+.bar.show{display:flex}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:flex-end;z-index:20}
+.drawer.open{display:flex}
+.panel{background:var(--surface);width:min(440px,100%);height:100%;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+label{font-size:.9rem;color:var(--muted);display:block;margin-bottom:4px}
+input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:1.2rem;margin-top:4px}
+.empty{color:var(--muted);padding:20px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="storeName"></h1>
+  <p id="tagline"></p>
+</header>
+<div class="filters" id="filters" role="group" aria-label="Categorías"></div>
+<main><div class="grid" id="grid"></div></main>
+
+<div class="bar" id="bar">
+  <div><strong id="barCount"></strong> · <span id="barTotal"></span></div>
+  <button class="btn" id="openCart">Ver pedido</button>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="panel" role="dialog" aria-label="Tu pedido">
+    <h2>Tu pedido</h2>
+    <div id="lines"></div>
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <div><label for="cName">Tu nombre</label><input id="cName" autocomplete="name"></div>
+    <div><label for="cAddr">Dirección de entrega</label><input id="cAddr" autocomplete="street-address"></div>
+    <div><label for="cNote">Notas (opcional)</label><textarea id="cNote" rows="2"></textarea></div>
+    <button class="btn" id="send">Enviar pedido por WhatsApp</button>
+    <button class="btn alt" id="close">Seguir viendo productos</button>
+  </div>
+</div>
+
+<script>
+/* ===== EDITA SOLO ESTA SECCIÓN ===== */
+const CONFIG = {
+  nombre: "ACCESORIOS ISA",
+  frase: "Mira el catálogo, arma tu pedido y te lo confirmamos por WhatsApp.",
+  whatsapp: "573208734995", // código de país (57) + número, sin + ni espacios
+  moneda: "COP"
+};
+
+/* Cada producto: id único, nombre, desc, precio (solo números), cat (categoría),
+   emoji y color de fondo (se ven si no hay foto), y foto (ruta de la imagen).
+   Para agregar uno nuevo, copia una línea y cambia el id. */
+const PRODUCTOS = [
+  {id:1, foto:"fotos/aretes-dorados.jpg", nombre:"Aretes dorados", desc:"Argollas livianas, baño en oro.", precio:15000, cat:"Aretes", emoji:"✨", color:"#f2e2b8"},
+  {id:2, foto:"fotos/aretes-perla.jpg", nombre:"Aretes de perla", desc:"Clásicos, para uso diario.", precio:18000, cat:"Aretes", emoji:"🤍", color:"#e8e4f0"},
+  {id:3, foto:"fotos/collar-corazon.jpg", nombre:"Collar corazón", desc:"Cadena delicada con dije.", precio:25000, cat:"Collares", emoji:"💛", color:"#f6d6c3"},
+  {id:4, foto:"fotos/pulsera-ajustable.jpg", nombre:"Pulsera ajustable", desc:"Se adapta a cualquier muñeca.", precio:12000, cat:"Pulseras", emoji:"📿", color:"#d7e8d9"},
+  {id:5, foto:"fotos/set-anillos.jpg", nombre:"Set de anillos", desc:"Pack de 5 anillos combinables.", precio:20000, cat:"Anillos", emoji:"💍", color:"#d4e2f1"},
+  {id:6, foto:"fotos/aretes-corazon.jpg", nombre:"Aretes corazón", desc:"Pequeños, acabado plateado.", precio:14000, cat:"Aretes", emoji:"💖", color:"#f6d6d6"},
+  {id:7, foto:"fotos/aretes-largos.jpg", nombre:"Aretes largos", desc:"Colgantes para ocasión especial.", precio:19000, cat:"Aretes", emoji:"🌟", color:"#f2e2b8"},
+  {id:8, foto:"fotos/aretes-flor.jpg", nombre:"Aretes flor", desc:"Diseño floral, livianos.", precio:16000, cat:"Aretes", emoji:"🌸", color:"#f6d6e6"},
+  {id:9, foto:"fotos/topos-cristal.jpg", nombre:"Topos de cristal", desc:"Brillo discreto para todos los días.", precio:10000, cat:"Aretes", emoji:"💎", color:"#d4e2f1"},
+  {id:10, foto:"fotos/collar-perlas.jpg", nombre:"Collar de perlas", desc:"Largo ajustable con broche.", precio:32000, cat:"Collares", emoji:"🤍", color:"#e8e4f0"},
+  {id:11, foto:"fotos/collar-inicial.jpg", nombre:"Collar con inicial", desc:"Dije con la letra que elijas.", precio:28000, cat:"Collares", emoji:"🔤", color:"#f2e2b8"},
+  {id:12, foto:"fotos/gargantilla.jpg", nombre:"Gargantilla", desc:"Cadena corta, ideal para escotes.", precio:22000, cat:"Collares", emoji:"⛓️", color:"#d7e8d9"},
+  {id:13, foto:"fotos/collar-luna.jpg", nombre:"Collar luna", desc:"Dije de media luna.", precio:24000, cat:"Collares", emoji:"🌙", color:"#d4e2f1"},
+  {id:14, foto:"fotos/pulsera-perlas.jpg", nombre:"Pulsera de perlas", desc:"Elástica, fácil de poner.", precio:15000, cat:"Pulseras", emoji:"🤍", color:"#e8e4f0"},
+  {id:15, foto:"fotos/pulsera-charms.jpg", nombre:"Pulsera con charms", desc:"Cadena con 3 dijes.", precio:26000, cat:"Pulseras", emoji:"🍀", color:"#d7e8d9"},
+  {id:16, foto:"fotos/manilla-hilo.jpg", nombre:"Manilla de hilo", desc:"Tejida a mano, varios colores.", precio:6000, cat:"Pulseras", emoji:"🧵", color:"#f6d6c3"},
+  {id:17, foto:"fotos/tobillera.jpg", nombre:"Tobillera", desc:"Cadena fina con dije.", precio:13000, cat:"Pulseras", emoji:"🐚", color:"#d4e2f1"},
+  {id:18, foto:"fotos/anillo-ajustable.jpg", nombre:"Anillo ajustable", desc:"Un solo tamaño para todas.", precio:9000, cat:"Anillos", emoji:"💍", color:"#f2e2b8"},
+  {id:19, foto:"fotos/anillo-piedra.jpg", nombre:"Anillo con piedra", desc:"Piedra de color, baño dorado.", precio:17000, cat:"Anillos", emoji:"🔮", color:"#e8e4f0"},
+  {id:20, foto:"fotos/anillo-corazon.jpg", nombre:"Anillo corazón", desc:"Delicado y minimalista.", precio:11000, cat:"Anillos", emoji:"💗", color:"#f6d6d6"},
+  {id:21, foto:"fotos/mono.jpg", nombre:"Moño para cabello", desc:"Tela suave, varios colores.", precio:8000, cat:"Cabello", emoji:"🎀", color:"#f6d6e6"},
+  {id:22, foto:"fotos/gancho-perlas.jpg", nombre:"Ganchos con perlas", desc:"Pack de 4 ganchos.", precio:12000, cat:"Cabello", emoji:"🤍", color:"#e8e4f0"},
+  {id:23, foto:"fotos/balaca.jpg", nombre:"Balaca acolchada", desc:"Cómoda para uso diario.", precio:14000, cat:"Cabello", emoji:"👑", color:"#d7e8d9"},
+  {id:24, foto:"fotos/reloj-clasico.jpg", nombre:"Reloj clásico", desc:"Correa metálica, resistente al agua.", precio:55000, cat:"Relojes", emoji:"⌚", color:"#d4e2f1"},
+  {id:25, foto:"fotos/reloj-digital.jpg", nombre:"Reloj digital", desc:"Correa de silicona.", precio:45000, cat:"Relojes", emoji:"🕒", color:"#f2e2b8"}
+];
+/* ===== FIN DE LA CONFIGURACIÓN ===== */
+
+const fmt = n => new Intl.NumberFormat("es-CO",{style:"currency",currency:CONFIG.moneda,maximumFractionDigits:0}).format(n);
+const $ = id => document.getElementById(id);
+const cart = {}; let cat = "Todos";
+
+$("storeName").textContent = CONFIG.nombre;
+$("tagline").textContent = CONFIG.frase;
+document.title = CONFIG.nombre;
+
+function renderFilters(){
+  const cats = ["Todos", ...new Set(PRODUCTOS.map(p=>p.cat))];
+  $("filters").innerHTML = cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");
+  $("filters").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderFilters();renderGrid()});
+}
+function renderGrid(){
+  const list = PRODUCTOS.filter(p=>cat==="Todos"||p.cat===cat);
+  $("grid").innerHTML = list.map(p=>`
+    <article class="card">
+      <div class="pic" style="background:${p.color}">${p.foto?`<img src="${p.foto}" alt="${p.nombre}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${p.emoji}'))">`:`<span aria-hidden="true">${p.emoji}</span>`}</div>
+      <div class="body"><h3>${p.nombre}</h3><p>${p.desc}</p>
+        <div class="price">${fmt(p.precio)}</div>
+        <button class="btn" data-id="${p.id}">Agregar</button></div>
+    </article>`).join("");
+  $("grid").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>{add(+b.dataset.id,1)});
+}
+function add(id,d){
+  cart[id]=(cart[id]||0)+d; if(cart[id]<=0) delete cart[id];
+  renderCart();
+}
+function totals(){
+  let n=0,t=0; for(const id in cart){const p=PRODUCTOS.find(x=>x.id==id);n+=cart[id];t+=cart[id]*p.precio}
+  return {n,t};
+}
+function renderCart(){
+  const {n,t}=totals();
+  $("bar").classList.toggle("show",n>0);
+  $("barCount").textContent = n+(n===1?" producto":" productos");
+  $("barTotal").textContent = fmt(t);
+  $("total").textContent = fmt(t);
+  const ids = Object.keys(cart);
+  $("lines").innerHTML = ids.length ? ids.map(id=>{
+    const p=PRODUCTOS.find(x=>x.id==id);
+    return `<div class="line"><div><strong>${p.nombre}</strong><br><small>${fmt(p.precio)}</small></div>
+    <div class="qty"><button data-id="${id}" data-d="-1" aria-label="Quitar uno">−</button><span>${cart[id]}</span><button data-id="${id}" data-d="1" aria-label="Agregar uno">+</button></div></div>`}).join("")
+    : `<div class="empty">Todavía no agregaste productos.</div>`;
+  $("lines").querySelectorAll("button").forEach(b=>b.onclick=()=>add(+b.dataset.id,+b.dataset.d));
+  if(!ids.length) $("drawer").classList.remove("open");
+}
+$("openCart").onclick=()=>$("drawer").classList.add("open");
+$("close").onclick=()=>$("drawer").classList.remove("open");
+$("drawer").onclick=e=>{if(e.target===$("drawer"))$("drawer").classList.remove("open")};
+
+$("send").onclick=()=>{
+  const {n,t}=totals(); if(!n) return;
+  const nombre=$("cName").value.trim(), dir=$("cAddr").value.trim(), nota=$("cNote").value.trim();
+  if(!nombre||!dir){alert("Escribe tu nombre y la dirección de entrega.");return}
+  let m = `Hola, quiero hacer un pedido en ${CONFIG.nombre}:\n\n`;
+  for(const id in cart){const p=PRODUCTOS.find(x=>x.id==id); m+=`• ${cart[id]} x ${p.nombre} — ${fmt(cart[id]*p.precio)}\n`}
+  m += `\nTotal: ${fmt(t)}\nNombre: ${nombre}\nDirección: ${dir}`;
+  if(nota) m += `\nNotas: ${nota}`;
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(m)}`,"_blank");
+};
+renderFilters(); renderGrid(); renderCart();
+</script>
+</body>
+</html>
